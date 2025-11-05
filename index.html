@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prototipo Página de Anuncios</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #FF6B35;
+            --secondary: #F7931E;
+            --success: #4CAF50;
+            --info: #2196F3;
+            --warning: #FF9800;
+            --premium: #9C27B0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gradient-primary: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+            --gradient-success: linear-gradient(135deg, #4CAF50 0%, #8BC34A 100%);
+            --gradient-warning: linear-gradient(135deg, #FF9800 0%, #FF5722 100%);
+            --gradient-premium: linear-gradient(135deg, #9C27B0 0%, #673AB7 100%);
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            transition: all 0.3s ease;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .navbar {
+            background: var(--gradient-primary) !important;
+            box-shadow: var(--shadow);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+
+        .card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card-header {
+            background: var(--gradient-primary);
+            color: white;
+            font-weight: 600;
+            border-bottom: none;
+            padding: 1rem 1.5rem;
+        }
+
+        .btn {
+            border-radius: 12px;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+        }
+
+        .btn-success {
+            background: var(--gradient-success);
+        }
+
+        .btn-warning {
+            background: var(--gradient-warning);
+        }
+
+        .btn-premium {
+            background: var(--gradient-premium);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Pantallas con transición */
+        .screen {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .screen.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Estadísticas en tiempo real */
+        .stats-card {
+            background: var(--gradient-primary);
+            color: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Anuncios regulares */
+        .ad-container {
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: var(--shadow);
+            background: white;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .ad-container:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .ad-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--warning);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .ad-content {
+            padding: 1.5rem;
+        }
+
+        /* Anuncios premium */
+        .premium-ad {
+            border: 3px solid transparent;
+            background: linear-gradient(white, white), var(--gradient-premium);
+            background-origin: border-box;
+            background-clip: content-box, border-box;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .premium-ad::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: var(--gradient-premium);
+        }
+
+        .premium-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--gradient-premium);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            z-index: 2;
+        }
+
+        .premium-content {
+            padding: 1.5rem;
+            background: white;
+        }
+
+        .premium-header {
+            background: var(--gradient-premium);
+            color: white;
+            padding: 1rem 1.5rem;
+            font-weight: 600;
+        }
+
+        /* Animaciones */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .floating {
+            animation: float 5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .premium-shine {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .premium-shine::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: shine 3s infinite;
+        }
+
+        /* Notificaciones */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1050;
+            min-width: 300px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-hover);
+            transform: translateX(400px);
+            transition: transform 0.5s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        /* Formularios */
+        .form-control {
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.25rem rgba(255, 107, 53, 0.25);
+        }
+
+        /* Dashboard */
+        .metric-card {
+            border-radius: 16px;
+            padding: 1.5rem;
+            color: white;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .metric-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            opacity: 0.9;
+        }
+
+        /* Sitios de navegación */
+        .site-card {
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            background: white;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .site-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .site-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Contadores en tiempo real */
+        .live-counter {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        /* Efectos de partículas */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 107, 53, 0.1);
+            animation: float 15s infinite linear;
+        }
+
+        /* Progress bar para conexión */
+        .connection-progress {
+            height: 6px;
+            border-radius: 3px;
+            background: #e9ecef;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .connection-progress-bar {
+            height: 100%;
+            background: var(--gradient-success);
+            width: 0%;
+            transition: width 1s ease;
+        }
+
+        /* Efectos de carga */
+        .loading-spinner {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid white;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Sección de anuncios premium destacados */
+        .premium-section {
+            background: linear-gradient(135deg, #f9f5ff 0%, #f0ebff 100%);
+            border-radius: 16px;
+            padding: 2rem;
+            margin: 2rem 0;
+            border-left: 5px solid var(--premium);
+        }
+
+        .premium-title {
+            color: var(--premium);
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .premium-title i {
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Partículas de fondo -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Navegación -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#" onclick="mostrarPantalla('inicio')">
+                <i class="fas fa-ad me-2"></i>Prototipo Página de Anuncios
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="mostrarPantalla('inicio')" id="nav-inicio">
+                            <i class="fas fa-home me-1"></i>Inicio
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="mostrarPantalla('login')" id="nav-login">
+                            <i class="fas fa-sign-in-alt me-1"></i>Iniciar Sesión
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="mostrarPantalla('register')" id="nav-register">
+                            <i class="fas fa-user-plus me-1"></i>Registrarse
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="mostrarPantalla('portal')" id="nav-portal" style="display:none;">
+                            <i class="fas fa-portal-enter me-1"></i>Portal
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="mostrarPantalla('admin')" id="nav-admin">
+                            <i class="fas fa-cogs me-1"></i>Admin
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="cerrarSesion()" id="nav-logout" style="display:none;">
+                            <i class="fas fa-sign-out-alt me-1"></i>Cerrar Sesión
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container my-4">
+        <!-- Pantalla de Inicio -->
+        <div id="screen-inicio" class="screen active">
+            <div class="row align-items-center mb-5">
+                <div class="col-lg-6">
+                    <h1 class="display-4 fw-bold mb-4">Bienvenido al <span class="text-primary">Portal de Anuncios</span></h1>
+                    <p class="lead mb-4">Descubre anuncios relevantes mientras navegas por Internet. Acceso gratuito con publicidad seleccionada.</p>
+                    
+                    <div class="d-flex flex-wrap gap-3 mb-4">
+                        <button class="btn btn-primary btn-lg px-4" onclick="mostrarPantalla('login')">
+                            <i class="fas fa-sign-in-alt me-2"></i>Iniciar Sesión
+                        </button>
+                        <button class="btn btn-outline-primary btn-lg px-4" onclick="mostrarPantalla('register')">
+                            <i class="fas fa-user-plus me-2"></i>Registrarse
+                        </button>
+                    </div>
+                    
+                    <div class="connection-progress">
+                        <div class="connection-progress-bar" id="progress-bar"></div>
+                    </div>
+                    <p class="text-muted">Completa el proceso para acceder a Internet</p>
+                </div>
+                <div class="col-lg-6 text-center">
+                    <div class="floating">
+                        <i class="fas fa-ad text-primary" style="font-size: 15rem; opacity: 0.7;"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="premium-section">
+                <h3 class="premium-title"><i class="fas fa-crown"></i> Anuncios Premium Destacados</h3>
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <div class="premium-ad premium-shine">
+                            <div class="premium-badge pulse">PREMIUM</div>
+                            <div class="premium-content text-center">
+                                <h5 class="fw-bold text-premium">Smartphone Pro Max</h5>
+                                <p class="mb-3">La última tecnología en tu bolsillo. Cámara profesional y batería de larga duración.</p>
+                                <button class="btn btn-premium btn-sm" onclick="procesarClicAnuncio(1, 'Smartphone Pro Max', true)">
+                                    <i class="fas fa-external-link-alt me-2"></i>Ver Oferta
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="premium-ad premium-shine">
+                            <div class="premium-badge pulse">EXCLUSIVO</div>
+                            <div class="premium-content text-center">
+                                <h5 class="fw-bold text-premium">Curso Marketing Elite</h5>
+                                <p class="mb-3">Domina las estrategias de marketing digital con expertos de la industria.</p>
+                                <button class="btn btn-premium btn-sm" onclick="procesarClicAnuncio(2, 'Curso Marketing Elite', true)">
+                                    <i class="fas fa-external-link-alt me-2"></i>Más Información
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="premium-ad premium-shine">
+                            <div class="premium-badge pulse">OFERTA</div>
+                            <div class="premium-content text-center">
+                                <h5 class="fw-bold text-premium">Viaje Todo Incluido</h5>
+                                <p class="mb-3">Escápate a un paraíso tropical con todos los gastos incluidos. Oferta limitada.</p>
+                                <button class="btn btn-premium btn-sm" onclick="procesarClicAnuncio(3, 'Viaje Todo Incluido', true)">
+                                    <i class="fas fa-external-link-alt me-2"></i>Reservar Ahora
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h4 class="mb-0"><i class="fas fa-chart-line me-2"></i>Estadísticas en Tiempo Real</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-md-4 mb-3">
+                                    <div class="p-3 rounded bg-light">
+                                        <h3 class="text-primary mb-1"><span id="usuarios-activos" class="live-counter">12</span></h3>
+                                        <p class="mb-0">Usuarios Conectados</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="p-3 rounded bg-light">
+                                        <h3 class="text-success mb-1"><span id="clics-hoy" class="live-counter">247</span></h3>
+                                        <p class="mb-0">Clics Hoy</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="p-3 rounded bg-light">
+                                        <h3 class="text-warning mb-1"><span id="impresiones-hoy" class="live-counter">1,834</span></h3>
+                                        <p class="mb-0">Impresiones</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="ad-container">
+                        <div class="ad-badge">NUEVO</div>
+                        <div class="ad-content text-center">
+                            <h5 class="fw-bold">¡Oferta Especial!</h5>
+                            <p class="mb-3">Descubre nuestros planes premium con velocidad ilimitada</p>
+                            <button class="btn btn-warning btn-sm" onclick="procesarClicAnuncio(4, 'Oferta Especial')">
+                                Ver Detalles
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pantalla de Login -->
+        <div id="screen-login" class="screen">
+            <div class="row justify-content-center">
+                <div class="col-md-6 col-lg-5">
+                    <div class="card">
+                        <div class="card-header text-center">
+                            <h3 class="mb-0"><i class="fas fa-sign-in-alt me-2"></i>Iniciar Sesión</h3>
+                        </div>
+                        <div class="card-body p-4">
+                            <div id="login-error" class="alert alert-danger d-none">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                <span id="login-error-text"></span>
+                            </div>
+                            
+                            <form onsubmit="procesarLogin(event)">
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Email</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                        <input type="email" class="form-control" id="email" name="email" placeholder="tu@email.com" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <label for="password" class="form-label">Contraseña</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                        <input type="password" class="form-control" id="password" name="password" placeholder="••••••••" required>
+                                    </div>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary w-100 py-2 mb-3">
+                                    <i class="fas fa-sign-in-alt me-2"></i>Iniciar Sesión
+                                </button>
+                            </form>
+                            
+                            <div class="text-center">
+                                <p class="mb-0">¿No tienes cuenta? <a href="#" onclick="mostrarPantalla('register')" class="text-primary">Regístrate aquí</a></p>
+                            </div>
+                            
+                            <div class="mt-4 p-3 bg-light rounded">
+                                <h6 class="mb-2"><i class="fas fa-key me-2"></i>Credenciales de Prueba</h6>
+                                <small class="text-muted">
+                                    <strong>alguien@gmail.com</strong> / hola1234<br>
+                                    <strong>otro@gmail.com</strong> / hola4321
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pantalla de Registro -->
+        <div id="screen-register" class="screen">
+            <div class="row justify-content-center">
+                <div class="col-md-6 col-lg-5">
+                    <div class="card">
+                        <div class="card-header text-center">
+                            <h3 class="mb-0"><i class="fas fa-user-plus me-2"></i>Crear Cuenta</h3>
+                        </div>
+                        <div class="card-body p-4">
+                            <div id="register-error" class="alert alert-danger d-none">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                <span id="register-error-text"></span>
+                            </div>
+                            
+                            <form onsubmit="procesarRegistro(event)">
+                                <div class="mb-3">
+                                    <label for="nombre" class="form-label">Nombre Completo</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                        <input type="text" class="form-control" id="nombre" name="nombre" placeholder="Tu nombre completo" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="email-register" class="form-label">Email</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                        <input type="email" class="form-control" id="email-register" name="email" placeholder="tu@email.com" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <label for="password-register" class="form-label">Contraseña</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                        <input type="password" class="form-control" id="password-register" name="password" placeholder="••••••••" required>
+                                    </div>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-success w-100 py-2 mb-3">
+                                    <i class="fas fa-user-plus me-2"></i>Crear Cuenta
+                                </button>
+                            </form>
+                            
+                            <div class="text-center">
+                                <p class="mb-0">¿Ya tienes cuenta? <a href="#" onclick="mostrarPantalla('login')" class="text-primary">Inicia sesión aquí</a></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Portal Principal -->
+        <div id="screen-portal" class="screen">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card bg-success text-white mb-4">
+                        <div class="card-body text-center py-4">
+                            <h2 class="mb-3"><i class="fas fa-check-circle me-2"></i>¡Conexión Establecida!</h2>
+                            <p class="lead mb-0">Ya puedes navegar libremente por Internet. Tu sesión está activa.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="premium-section">
+                <h3 class="premium-title"><i class="fas fa-crown"></i> Anuncios Premium para Ti</h3>
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <div class="premium-ad premium-shine">
+                            <div class="premium-badge pulse">EXCLUSIVO</div>
+                            <div class="premium-content">
+                                <h5 class="fw-bold text-premium mb-3">Laptop Gaming Pro</h5>
+                                <p class="mb-3">Experimenta el máximo rendimiento con nuestra nueva línea de laptops gaming. RTX 4080, 32GB RAM, SSD 2TB.</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="text-premium fw-bold">$2,499.99</span>
+                                    <button class="btn btn-premium btn-sm" onclick="procesarClicAnuncio(5, 'Laptop Gaming Pro', true)">
+                                        <i class="fas fa-shopping-cart me-2"></i>Comprar Ahora
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <div class="premium-ad premium-shine">
+                            <div class="premium-badge pulse">LIMITADO</div>
+                            <div class="premium-content">
+                                <h5 class="fw-bold text-premium mb-3">Suscripción Streaming VIP</h5>
+                                <p class="mb-3">Acceso ilimitado a todas las plataformas de streaming. Ahorra 60% con nuestra suscripción combinada.</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="text-premium fw-bold">$14.99/mes</span>
+                                    <button class="btn btn-premium btn-sm" onclick="procesarClicAnuncio(6, 'Suscripción Streaming VIP', true)">
+                                        <i class="fas fa-play-circle me-2"></i>Suscribirse
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h4 class="mb-0"><i class="fas fa-compass me-2"></i>Sitios Web Populares</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-sm-6 col-md-4">
+                                    <div class="site-card" onclick="simularNavegacion('Google')">
+                                        <i class="fab fa-google site-icon text-primary"></i>
+                                        <h5>Google</h5>
+                                        <p class="text-muted small">Motor de búsqueda</p>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-4">
+                                    <div class="site-card" onclick="simularNavegacion('YouTube')">
+                                        <i class="fab fa-youtube site-icon text-danger"></i>
+                                        <h5>YouTube</h5>
+                                        <p class="text-muted small">Videos en línea</p>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-4">
+                                    <div class="site-card" onclick="simularNavegacion('Facebook')">
+                                        <i class="fab fa-facebook site-icon text-info"></i>
+                                        <h5>Facebook</h5>
+                                        <p class="text-muted small">Red social</p>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-4">
+                                    <div class="site-card" onclick="simularNavegacion('Twitter')">
+                                        <i class="fab fa-twitter site-icon text-info"></i>
+                                        <h5>Twitter</h5>
+                                        <p class="text-muted small">Microblogging</p>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-4">
+                                    <div class="site-card" onclick="simularNavegacion('Instagram')">
+                                        <i class="fab fa-instagram site-icon text-warning"></i>
+                                        <h5>Instagram</h5>
+                                        <p class="text-muted small">Fotos y videos</p>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-4">
+                                    <div class="site-card" onclick="simularNavegacion('LinkedIn')">
+                                        <i class="fab fa-linkedin site-icon text-primary"></i>
+                                        <h5>LinkedIn</h5>
+                                        <p class="text-muted small">Red profesional</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h4 class="mb-0"><i class="fas fa-info-circle me-2"></i>Información de Sesión</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <strong><i class="fas fa-user me-2 text-primary"></i>Usuario:</strong>
+                                    <span id="usuario-actual" class="ms-2">Usuario Demo</span>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong><i class="fas fa-clock me-2 text-primary"></i>Tiempo de conexión:</strong>
+                                    <span id="tiempo-conexion" class="ms-2 live-counter">00:00:00</span>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong><i class="fas fa-network-wired me-2 text-primary"></i>Estado:</strong>
+                                    <span class="badge bg-success ms-2">Conectado</span>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong><i class="fas fa-signal me-2 text-primary"></i>Velocidad:</strong>
+                                    <span class="ms-2">125 Mbps</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4">
+                    <div class="ad-container mb-4">
+                        <div class="ad-badge pulse">OFERTA</div>
+                        <div class="ad-content text-center">
+                            <h5 id="anuncio-titulo" class="fw-bold mb-3">Curso de Marketing Digital</h5>
+                            <p id="anuncio-contenido" class="mb-3">Aprende las estrategias más efectivas del marketing digital moderno</p>
+                            <button class="btn btn-warning mb-2" onclick="procesarClicAnuncio(7, 'Marketing Course')">
+                                <i class="fas fa-external-link-alt me-2"></i>Visitar Sitio
+                            </button>
+                            <small class="text-muted">
+                                <i class="fas fa-ad me-1"></i>Anuncio - CTR: <span id="ctr-actual">3.45</span>%
+                            </small>
+                        </div>
+                    </div>
+                    
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Tu Actividad</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <strong><i class="fas fa-mouse-pointer me-2 text-success"></i>Clics en anuncios:</strong>
+                                <span id="clics-usuario" class="ms-2 live-counter">0</span>
+                            </div>
+                            <div class="mb-3">
+                                <strong><i class="fas fa-eye me-2 text-info"></i>Anuncios vistos:</strong>
+                                <span id="anuncios-vistos" class="ms-2 live-counter">1</span>
+                            </div>
+                            <div class="mb-3">
+                                <strong><i class="fas fa-clock me-2 text-warning"></i>Tiempo en portal:</strong>
+                                <span id="tiempo-portal" class="ms-2 live-counter">00:00:00</span>
+                            </div>
+                            <div class="mb-3">
+                                <strong><i class="fas fa-crown me-2 text-premium"></i>Clics premium:</strong>
+                                <span id="clics-premium" class="ms-2 live-counter">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button class="btn btn-danger btn-lg" onclick="cerrarSesion()">
+                            <i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Administrativo -->
+        <div id="screen-admin" class="screen">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h1 class="display-5 fw-bold"><i class="fas fa-tachometer-alt me-3"></i>Dashboard Administrativo</h1>
+                    <p class="lead">Monitorea el rendimiento del portal en tiempo real</p>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-md-3">
+                    <div class="metric-card" style="background: var(--gradient-primary);">
+                        <i class="fas fa-users metric-icon"></i>
+                        <h2 id="admin-usuarios-activos" class="stats-number">12</h2>
+                        <p class="mb-0">Usuarios Activos</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-3">
+                    <div class="metric-card" style="background: var(--gradient-success);">
+                        <i class="fas fa-mouse-pointer metric-icon"></i>
+                        <h2 id="admin-total-clics" class="stats-number">247</h2>
+                        <p class="mb-0">Total Clics</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-3">
+                    <div class="metric-card" style="background: var(--gradient-warning);">
+                        <i class="fas fa-eye metric-icon"></i>
+                        <h2 id="admin-impresiones" class="stats-number">1,834</h2>
+                        <p class="mb-0">Impresiones</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-3">
+                    <div class="metric-card" style="background: var(--gradient-premium);">
+                        <i class="fas fa-dollar-sign metric-icon"></i>
+                        <h2 id="admin-ingresos" class="stats-number">$123.50</h2>
+                        <p class="mb-0">Ingresos Totales</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Estadísticas Generales</h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-hover">
+                                <tr>
+                                    <td><i class="fas fa-users me-2 text-primary"></i>Total Usuarios Registrados</td>
+                                    <td><strong id="total-usuarios">156</strong></td>
+                                </tr>
+                                <tr>
+                                    <td><i class="fas fa-building me-2 text-primary"></i>Total Anunciantes</td>
+                                    <td><strong id="total-anunciantes">8</strong></td>
+                                </tr>
+                                <tr>
+                                    <td><i class="fas fa-ad me-2 text-primary"></i>Total Anuncios Activos</td>
+                                    <td><strong id="total-anuncios">23</strong></td>
+                                </tr>
+                                <tr>
+                                    <td><i class="fas fa-percentage me-2 text-primary"></i>CTR Promedio</td>
+                                    <td><strong id="ctr-promedio">13.47%</strong></td>
+                                </tr>
+                                <tr>
+                                    <td><i class="fas fa-money-bill-wave me-2 text-primary"></i>Ingreso por Clic Promedio</td>
+                                    <td><strong id="ingreso-clic">$0.50</strong></td>
+                                </tr>
+                                <tr>
+                                    <td><i class="fas fa-crown me-2 text-premium"></i>Anuncios Premium Activos</td>
+                                    <td><strong id="anuncios-premium">6</strong></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Rendimiento en Tiempo Real</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="graficoRendimiento" width="400" height="250"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-cogs me-2"></i>Acciones Administrativas</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <button class="btn btn-primary w-100 py-2" onclick="actualizarEstadisticas()">
+                                        <i class="fas fa-sync me-2"></i>Actualizar Datos
+                                    </button>
+                                </div>
+                                <div class="col-md-3">
+                                    <button class="btn btn-success w-100 py-2" onclick="exportarReporte()">
+                                        <i class="fas fa-download me-2"></i>Exportar Reporte
+                                    </button>
+                                </div>
+                                <div class="col-md-3">
+                                    <button class="btn btn-warning w-100 py-2" onclick="configurarSistema()">
+                                        <i class="fas fa-cog me-2"></i>Configuración
+                                    </button>
+                                </div>
+                                <div class="col-md-3">
+                                    <button class="btn btn-premium w-100 py-2" onclick="gestionarAnunciosPremium()">
+                                        <i class="fas fa-crown me-2"></i>Anuncios Premium
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-dark text-light mt-5 py-4">
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2024 Prototipo Página de Anuncios - Sistema de Publicidad Pay-Per-Click</p>
+            <p class="mb-0"><small>Prototipo desarrollado con arquitectura orientada a objetos - Python + Flask + Bootstrap</small></p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Variables globales del sistema
+        let usuarioActual = null;
+        let sesionActiva = false;
+        let tiempoInicio = null;
+        let estadisticas = {
+            usuariosActivos: 12,
+            totalClics: 247,
+            totalImpresiones: 1834,
+            ingresosTotales: 123.50,
+            clicsUsuario: 0,
+            anunciosVistos: 1,
+            clicsPremium: 0
+        };
+
+        // Usuarios de prueba actualizados
+        const usuariosPrueba = [
+            { email: 'alguien@gmail.com', password: 'hola1234', nombre: 'Usuario Alguien' },
+            { email: 'otro@gmail.com', password: 'hola4321', nombre: 'Usuario Otro' },
+            { email: 'admin@portal.com', password: 'admin123', nombre: 'Administrador' }
+        ];
+
+        // Anuncios disponibles
+        const anunciosDisponibles = [
+            {
+                id: 1,
+                titulo: '¡Nuevo Smartphone 5G!',
+                contenido: 'Descubre la última tecnología en smartphones con conectividad 5G ultra rápida',
+                anunciante: 'TechCorp',
+                premium: true
+            },
+            {
+                id: 2,
+                titulo: 'Curso de Marketing Digital',
+                contenido: 'Aprende las estrategias más efectivas del marketing digital moderno',
+                anunciante: 'MarketingPro',
+                premium: true
+            },
+            {
+                id: 3,
+                titulo: 'Viaje Todo Incluido',
+                contenido: 'Escápate a un paraíso tropical con todos los gastos incluidos',
+                anunciante: 'TravelMax',
+                premium: true
+            },
+            {
+                id: 4,
+                titulo: 'Oferta Especial Internet',
+                contenido: 'Descubre nuestros planes premium con velocidad ilimitada',
+                anunciante: 'NetConnect',
+                premium: false
+            },
+            {
+                id: 5,
+                titulo: 'Laptop Gaming Pro',
+                contenido: 'Máximo rendimiento para gamers y profesionales',
+                anunciante: 'GameTech',
+                premium: true
+            },
+            {
+                id: 6,
+                titulo: 'Suscripción Streaming VIP',
+                contenido: 'Acceso ilimitado a todas las plataformas de streaming',
+                anunciante: 'StreamAll',
+                premium: true
+            },
+            {
+                id: 7,
+                titulo: 'Curso de Marketing Digital',
+                contenido: 'Aprende las estrategias más efectivas del marketing digital moderno',
+                anunciante: 'MarketingPro',
+                premium: false
+            }
+        ];
+
+        // Inicialización del sistema
+        document.addEventListener('DOMContentLoaded', function() {
+            inicializarSistema();
+            iniciarActualizacionEstadisticas();
+            crearGraficoRendimiento();
+            crearParticulas();
+            iniciarProgressBar();
+        });
+
+        function inicializarSistema() {
+            console.log('🚀 Iniciando Prototipo Página de Anuncios');
+            mostrarPantalla('inicio');
+            actualizarEstadisticasVisuales();
+        }
+
+        function crearParticulas() {
+            const container = document.getElementById('particles');
+            const particleCount = 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                // Tamaño y posición aleatorios
+                const size = Math.random() * 100 + 50;
+                const posX = Math.random() * 100;
+                const posY = Math.random() * 100;
+                const delay = Math.random() * 15;
+                const duration = Math.random() * 20 + 10;
+                
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${posX}%`;
+                particle.style.top = `${posY}%`;
+                particle.style.animationDelay = `${delay}s`;
+                particle.style.animationDuration = `${duration}s`;
+                
+                container.appendChild(particle);
+            }
+        }
+
+        function iniciarProgressBar() {
+            const progressBar = document.getElementById('progress-bar');
+            let width = 0;
+            const interval = setInterval(() => {
+                if (width >= 100) {
+                    clearInterval(interval);
+                } else {
+                    width += Math.random() * 5;
+                    progressBar.style.width = Math.min(width, 100) + '%';
+                }
+            }, 200);
+        }
+
+        function mostrarPantalla(pantalla) {
+            // Ocultar todas las pantallas
+            const pantallas = document.querySelectorAll('.screen');
+            pantallas.forEach(p => p.classList.remove('active'));
+            
+            // Pequeño retraso para permitir la transición
+            setTimeout(() => {
+                // Mostrar pantalla seleccionada
+                document.getElementById(`screen-${pantalla}`).classList.add('active');
+                
+                // Actualizar navegación
+                actualizarNavegacion(pantalla);
+                
+                // Acciones específicas por pantalla
+                switch(pantalla) {
+                    case 'portal':
+                        if (!sesionActiva) {
+                            mostrarPantalla('login');
+                            return;
+                        }
+                        iniciarTemporizadorSesion();
+                        mostrarAnuncioAleatorio();
+                        break;
+                    case 'admin':
+                        actualizarDashboardAdmin();
+                        break;
+                }
+            }, 50);
+        }
+
+        function actualizarNavegacion(pantallaActiva) {
+            // Mostrar/ocultar elementos de navegación según el estado
+            if (sesionActiva) {
+                document.getElementById('nav-login').style.display = 'none';
+                document.getElementById('nav-register').style.display = 'none';
+                document.getElementById('nav-portal').style.display = 'block';
+                document.getElementById('nav-logout').style.display = 'block';
+            } else {
+                document.getElementById('nav-login').style.display = 'block';
+                document.getElementById('nav-register').style.display = 'block';
+                document.getElementById('nav-portal').style.display = 'none';
+                document.getElementById('nav-logout').style.display = 'none';
+            }
+        }
+
+        function procesarLogin(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            // Mostrar indicador de carga
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<div class="loading-spinner"></div> Autenticando...';
+            submitBtn.disabled = true;
+            
+            // Simular tiempo de autenticación
+            setTimeout(() => {
+                // Buscar usuario en datos de prueba
+                const usuario = usuariosPrueba.find(u => u.email === email && u.password === password);
+                
+                if (usuario) {
+                    usuarioActual = usuario;
+                    sesionActiva = true;
+                    tiempoInicio = new Date();
+                    
+                    document.getElementById('usuario-actual').textContent = usuario.nombre;
+                    mostrarNotificacion('¡Autenticación exitosa! Bienvenido al portal.', 'success');
+                    mostrarPantalla('portal');
+                    
+                    // Simular registro de sesión
+                    estadisticas.usuariosActivos++;
+                    actualizarEstadisticasVisuales();
+                } else {
+                    mostrarError('login', 'Email o contraseña incorrectos');
+                }
+                
+                // Restaurar botón
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }, 1500);
+        }
+
+        function procesarRegistro(event) {
+            event.preventDefault();
+            
+            const nombre = document.getElementById('nombre').value;
+            const email = document.getElementById('email-register').value;
+            const password = document.getElementById('password-register').value;
+            
+            // Mostrar indicador de carga
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<div class="loading-spinner"></div> Creando cuenta...';
+            submitBtn.disabled = true;
+            
+            // Simular tiempo de registro
+            setTimeout(() => {
+                // Verificar si el email ya existe
+                const emailExiste = usuariosPrueba.some(u => u.email === email);
+                
+                if (emailExiste) {
+                    mostrarError('register', 'Este email ya está registrado');
+                } else {
+                    // Agregar nuevo usuario
+                    usuariosPrueba.push({ email, password, nombre });
+                    
+                    mostrarNotificacion('¡Cuenta creada exitosamente! Ya puede iniciar sesión.', 'success');
+                    mostrarPantalla('login');
+                    
+                    // Pre-llenar el formulario de login
+                    document.getElementById('email').value = email;
+                }
+                
+                // Restaurar botón
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }, 1500);
+        }
+
+        function cerrarSesion() {
+            usuarioActual = null;
+            sesionActiva = false;
+            tiempoInicio = null;
+            
+            // Resetear contadores de usuario
+            estadisticas.clicsUsuario = 0;
+            estadisticas.anunciosVistos = 1;
+            estadisticas.clicsPremium = 0;
+            estadisticas.usuariosActivos = Math.max(1, estadisticas.usuariosActivos - 1);
+            
+            actualizarEstadisticasVisuales();
+            mostrarNotificacion('Sesión cerrada exitosamente', 'info');
+            mostrarPantalla('inicio');
+        }
+
+        function procesarClicAnuncio(anuncioId, nombreAnuncio, esPremium = false) {
+            estadisticas.totalClics++;
+            estadisticas.clicsUsuario++;
+            
+            if (esPremium) {
+                estadisticas.ingresosTotales += 1.50;
+                estadisticas.clicsPremium++;
+                document.getElementById('clics-premium').textContent = estadisticas.clicsPremium;
+                mostrarNotificacion(`Clic premium registrado en: ${nombreAnuncio} (+$1.50)`, 'success');
+            } else {
+                estadisticas.ingresosTotales += 0.50;
+                mostrarNotificacion(`Clic registrado en: ${nombreAnuncio} (+$0.50)`, 'success');
+            }
+            
+            actualizarEstadisticasVisuales();
+            
+            // Simular redirección (en demo solo mostramos notificación)
+            setTimeout(() => {
+                mostrarNotificacion('Redirigiendo al sitio del anunciante...', 'info');
+            }, 1000);
+        }
+
+        function simularNavegacion(sitio) {
+            mostrarNotificacion(`Navegando a ${sitio}...`, 'info');
+            
+            // Mostrar anuncio aleatorio después de navegar
+            setTimeout(() => {
+                mostrarAnuncioAleatorio();
+                estadisticas.anunciosVistos++;
+                document.getElementById('anuncios-vistos').textContent = estadisticas.anunciosVistos;
+            }, 2000);
+        }
+
+        function mostrarAnuncioAleatorio() {
+            const anunciosNormales = anunciosDisponibles.filter(a => !a.premium);
+            const anuncio = anunciosNormales[Math.floor(Math.random() * anunciosNormales.length)];
+            
+            document.getElementById('anuncio-titulo').textContent = anuncio.titulo;
+            document.getElementById('anuncio-contenido').textContent = anuncio.contenido;
+            
+            // Actualizar CTR simulado
+            const ctr = (Math.random() * 5 + 1).toFixed(2);
+            document.getElementById('ctr-actual').textContent = ctr;
+            
+            estadisticas.totalImpresiones++;
+            actualizarEstadisticasVisuales();
+        }
+
+        function iniciarTemporizadorSesion() {
+            if (!tiempoInicio) return;
+            
+            setInterval(() => {
+                if (sesionActiva && tiempoInicio) {
+                    const ahora = new Date();
+                    const diferencia = Math.floor((ahora - tiempoInicio) / 1000);
+                    const tiempo = formatearTiempo(diferencia);
+                    
+                    document.getElementById('tiempo-conexion').textContent = tiempo;
+                    document.getElementById('tiempo-portal').textContent = tiempo;
+                }
+            }, 1000);
+        }
+
+        function formatearTiempo(segundos) {
+            const horas = Math.floor(segundos / 3600);
+            const minutos = Math.floor((segundos % 3600) / 60);
+            const segs = segundos % 60;
+            
+            return `${horas.toString().padStart(2, '0')}:${minutos.toString().padStart(2, '0')}:${segs.toString().padStart(2, '0')}`;
+        }
+
+        function iniciarActualizacionEstadisticas() {
+            setInterval(() => {
+                // Simular cambios en estadísticas
+                estadisticas.totalImpresiones += Math.floor(Math.random() * 3);
+                if (Math.random() > 0.7) {
+                    estadisticas.totalClics++;
+                    estadisticas.ingresosTotales += 0.50;
+                }
+                
+                actualizarEstadisticasVisuales();
+            }, 5000);
+        }
+
+        function actualizarEstadisticasVisuales() {
+            // Actualizar contadores en todas las pantallas
+            document.getElementById('usuarios-activos').textContent = estadisticas.usuariosActivos;
+            document.getElementById('clics-hoy').textContent = estadisticas.totalClics.toLocaleString();
+            document.getElementById('impresiones-hoy').textContent = estadisticas.totalImpresiones.toLocaleString();
+            document.getElementById('clics-usuario').textContent = estadisticas.clicsUsuario;
+            
+            // Dashboard admin
+            document.getElementById('admin-usuarios-activos').textContent = estadisticas.usuariosActivos;
+            document.getElementById('admin-total-clics').textContent = estadisticas.totalClics;
+            document.getElementById('admin-impresiones').textContent = estadisticas.totalImpresiones.toLocaleString();
+            document.getElementById('admin-ingresos').textContent = `$${estadisticas.ingresosTotales.toFixed(2)}`;
+            
+            // Calcular CTR
+            const ctr = estadisticas.totalImpresiones > 0 ? 
+                (estadisticas.totalClics / estadisticas.totalImpresiones * 100).toFixed(2) : 0;
+            document.getElementById('ctr-promedio').textContent = `${ctr}%`;
+        }
+
+        function actualizarDashboardAdmin() {
+            // Simular datos adicionales para el dashboard
+            document.getElementById('total-usuarios').textContent = (156 + Math.floor(Math.random() * 10)).toString();
+            document.getElementById('total-anunciantes').textContent = (8 + Math.floor(Math.random() * 3)).toString();
+            document.getElementById('total-anuncios').textContent = (23 + Math.floor(Math.random() * 5)).toString();
+            document.getElementById('anuncios-premium').textContent = (6 + Math.floor(Math.random() * 2)).toString();
+        }
+
+        function crearGraficoRendimiento() {
+            const ctx = document.getElementById('graficoRendimiento');
+            if (!ctx) return;
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['10:00', '11:00', '12:00', '13:00', '14:00', '15:00'],
+                    datasets: [{
+                        label: 'Clics por Hora',
+                        data: [12, 19, 15, 25, 22, 30],
+                        borderColor: '#FF6B35',
+                        backgroundColor: 'rgba(255, 107, 53, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Impresiones por Hora',
+                        data: [65, 89, 80, 121, 96, 155],
+                        borderColor: '#9C27B0',
+                        backgroundColor: 'rgba(156, 39, 176, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                drawBorder: false
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function mostrarError(formulario, mensaje) {
+            const errorDiv = document.getElementById(`${formulario}-error`);
+            const errorText = document.getElementById(`${formulario}-error-text`);
+            
+            errorText.textContent = mensaje;
+            errorDiv.classList.remove('d-none');
+            
+            setTimeout(() => {
+                errorDiv.classList.add('d-none');
+            }, 5000);
+        }
+
+        function mostrarNotificacion(mensaje, tipo = 'info') {
+            const notificacion = document.createElement('div');
+            notificacion.className = `alert alert-${tipo} notification`;
+            notificacion.innerHTML = `
+                <strong>${tipo === 'success' ? 'Éxito' : tipo === 'danger' ? 'Error' : 'Información'}:</strong> ${mensaje}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+
+            document.body.appendChild(notificacion);
+            
+            // Mostrar con animación
+            setTimeout(() => {
+                notificacion.classList.add('show');
+            }, 10);
+
+            setTimeout(() => {
+                notificacion.classList.remove('show');
+                setTimeout(() => {
+                    if (notificacion.parentNode) {
+                        notificacion.parentNode.removeChild(notificacion);
+                    }
+                }, 500);
+            }, 5000);
+        }
+
+        // Funciones del dashboard administrativo
+        function actualizarEstadisticas() {
+            mostrarNotificacion('Estadísticas actualizadas', 'success');
+            actualizarEstadisticasVisuales();
+            actualizarDashboardAdmin();
+        }
+
+        function exportarReporte() {
+            mostrarNotificacion('Generando reporte... (Funcionalidad en desarrollo)', 'info');
+        }
+
+        function configurarSistema() {
+            mostrarNotificacion('Panel de configuración (Funcionalidad en desarrollo)', 'info');
+        }
+
+        function gestionarAnunciosPremium() {
+            mostrarNotificacion('Gestión de anuncios premium (Funcionalidad en desarrollo)', 'info');
+        }
+    </script>
+</body>
+</html>
